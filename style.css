@@ -76,3 +76,30 @@ h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;line
 
 @media(max-width:820px){.hero,.split{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:520px){.nav a{padding:6px 9px;font-size:14px}.bar-row{grid-template-columns:7.5em minmax(0,1fr) 4em}}
+
+/* v2: dark hero, tools, page heads, videos */
+.dark-hero{background:linear-gradient(180deg,#05110c,#0b2a1e);color:#eef3f0;border-bottom:1px solid #13392a}
+.dark-hero h1{color:#fff}
+.dark-hero p{color:#a9c2b6}
+.kicker{display:inline-block;font-size:13px;font-weight:600;color:#3cffa0;border:1px solid rgba(60,255,160,.4);border-radius:999px;padding:4px 12px;margin-bottom:16px}
+.dark-hero .btn.ghost{color:#eef3f0;border-color:#eef3f0}
+.btn.mint{background:#3cffa0;color:#05110c}
+.hero-art{border-radius:20px;width:100%;height:auto;box-shadow:0 0 0 1px rgba(60,255,160,.25),0 20px 60px rgba(60,255,160,.12)}
+.statbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:-28px;position:relative}
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.tool{border:1px solid var(--line);border-radius:18px;padding:22px;text-decoration:none;display:flex;flex-direction:column;gap:6px}
+.tool:hover{border-color:#2fb36a;background:var(--soft)}
+.tool .e{font-size:30px}
+.tool b{font-family:"Space Grotesk",sans-serif;font-size:21px}
+.tool span:last-child{color:var(--mute);font-size:15px}
+.page-head{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center}
+.page-head h1{font-size:clamp(34px,4.6vw,52px);margin:10px 0 0}
+.page-head p{color:var(--mute);font-size:18px;max-width:58ch;margin:12px 0 0}
+.page-head img{border-radius:18px;width:100%;height:auto;aspect-ratio:2/1;object-fit:cover}
+.vids{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
+.vid{margin:0}
+.vid figcaption{padding-top:10px;display:grid}
+.vid figcaption b{font-family:"Space Grotesk",sans-serif;font-size:19px}
+.vid figcaption span{color:var(--mute);font-size:14px}
+@media(max-width:820px){.statbar{grid-template-columns:repeat(2,minmax(0,1fr))}.page-head{grid-template-columns:minmax(0,1fr)}.page-head img{max-height:200px}}
+[hidden]{display:none!important}
