@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EV haberleri – My Electrical Vehicles</title>
+<meta name="description" content="Avrupa, Türkiye ve EMEA’daki alıcılar için güncel elektrikli araç haberleri.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+
+</head>
+<body><header class="site"><div class="wrap">
+  <a class="logo" href="index-tr.html"><i>⚡</i>My Electrical Vehicles</a>
+  <nav class="nav" aria-label="Ana menü"><a href="index-tr.html">Ana Sayfa</a><a href="finder-tr.html">EV Bulucu</a><a href="quiz-tr.html">Test</a><a href="calculator-tr.html">Maliyet Hesaplayıcı</a><a href="blog-tr.html" aria-current=page>Haberler</a><a href="about-tr.html">Hakkında</a><span class="lang"><a href="blog.html" lang="en">EN</a><a href="blog-tr.html" aria-current=true lang="tr">TR</a></span></nav>
+</div></header><section class="band"><div class="wrap">
+  <div class="page-head" style="margin-bottom:28px"><div><span class="tag">Blog</span><h1>EV haberleri</h1>
+  <p>Avrupa, Türkiye ve ötesindeki elektrikli araçlar hakkında kısa, kaynaklı güncellemeler; mühendisler için değil, alıcılar için yazıldı.</p></div>
+  <img src="banner-light.jpg" alt="Yeşil tepelerin yanında şarj olan elektrikli araba çizimi" width="1200" height="600"></div>
+  <div class="cards"><a class="post-card" href="eu-electric-cars-overtake-petrol-tr.html">
+  <span class="tag">Avrupa</span>
+  <h3>AB’de elektrikli otomobiller bir yıllık dönemde ilk kez benzinlileri geçti</h3>
+  <p>İlk kez tam elektrikli otomobiller, on iki aylık dönemde AB’deki yeni tescillerde benzinlilerden daha büyük pay aldı: %23’e karşı %22.</p>
+  <span class="meta">5 Aralık 2026</span>
+</a><a class="post-card" href="turkiye-ev-sales-november-2026-tr.html">
+  <span class="tag">Türkiye</span>
+  <h3>Türkiye, Kasım 2026: Togg zirvede, her beş yeni otomobilden biri elektrikli</h3>
+  <p>Kasım ayında Türkiye’de 16.381 elektrikli otomobil satıldı. Satışlar düştü ama EV’lerin pazar payı %22,2’ye yükseldi.</p>
+  <span class="meta">4 Aralık 2026</span>
+</a><a class="post-card" href="charging-faster-and-smarter-tr.html">
+  <span class="tag">Şarj</span>
+  <h3>Şarj daha hızlı ve akıllı hale geliyor: beş dakikalık molalar ve evinize enerji veren otomobiller</h3>
+  <p>Bataryayla desteklenen megavat şarj cihazları, beş dakikada şarj olan bir SUV ve aracınızın evi beslemesini sağlayan 1.995 €’luk wallbox.</p>
+  <span class="meta">5 Aralık 2026</span>
+</a><a class="post-card" href="europe-best-seller-race-made-in-europe-tr.html">
+  <span class="tag">Sektör</span>
+  <h3>Bu yıl Avrupa’nın en çok satan otomobili elektrikli olabilir mi? Bir de “Avrupa’da Üretildi” tartışması</h3>
+  <p>Tesla Model Y, Dacia Sandero’nun sadece 5.218 adet gerisinde; yeni AB kuralları ise hangi EV’lerin teşvik alacağını belirleyebilir.</p>
+  <span class="meta">5 Aralık 2026</span>
+</a></div>
+</div></section><footer class="band sitefoot"><div class="wrap">
+  <span>© 2026 myelectricalvehicles.com · Zeynep Erim’in öğrenci projesi, Bahçeşehir Üniversitesi (ENM3005 Teknoloji Pazarlaması)</span>
+  <span>Veri: EV Database ve ülkelerin fiyat kaynakları · Fiyatlar sık değişir, bayinize danışın</span>
+</div></footer>
+<script>
+(()=>{const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ document.querySelectorAll('.sec-head,.cards>*,.tools>*,.vid,.step,.statbar,.page-head>*,.article h2,.figure-box,.callout,.box,.out,.res>*').forEach((el,i)=>{el.classList.add('rv');el.style.transitionDelay=((i%4)*70)+'ms'});
+ if(rm||!('IntersectionObserver' in window)){document.querySelectorAll('.rv').forEach(e=>e.classList.add('in'));}
+ else{const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -8% 0px'});document.querySelectorAll('.rv').forEach(e=>io.observe(e));}
+ const art=document.querySelector('.hero-art');
+ if(art&&!rm)addEventListener('scroll',()=>{const y=Math.min(scrollY,700);art.style.transform=`translateY(${y*0.12}px) scale(${1+y/4000})`},{passive:true});
+ const ch=document.querySelectorAll('.chapter'),sl=document.querySelectorAll('.slide');
+ if(ch.length){const so=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const i=e.target.dataset.i;sl.forEach(s=>s.classList.toggle('on',s.dataset.i===i));ch.forEach(c=>c.classList.toggle('on',c.dataset.i===i))}}),{rootMargin:'-45% 0px -45% 0px'});ch.forEach(c=>so.observe(c));}
+})();
+</script>
+</body>
+</html>

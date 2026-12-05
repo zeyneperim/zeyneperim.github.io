@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About – My Electrical Vehicles</title>
+<meta name="description" content="A Bahçeşehir University student project comparing electric cars across Europe, Türkiye and EMEA.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+
+</head>
+<body><header class="site"><div class="wrap">
+  <a class="logo" href="index.html"><i>⚡</i>My Electrical Vehicles</a>
+  <nav class="nav" aria-label="Main"><a href="index.html">Home</a><a href="finder.html">EV Finder</a><a href="quiz.html">Quiz</a><a href="calculator.html">Cost Calculator</a><a href="blog.html">News</a><a href="about.html" aria-current=page>About</a><span class="lang"><a href="about.html" aria-current=true lang="en">EN</a><a href="about-tr.html" lang="tr">TR</a></span></nav>
+</div></header><section class="band"><div class="wrap page-head"><div><span class="tag">About</span><h1>About this project</h1>
+  <p>Why we built this site, where the data comes from and who made it.</p></div>
+  <img src="banner-light.jpg" alt="Drawing of an electric car charging next to green hills" width="1200" height="600"></div></section>
+<section class="band" style="padding-top:0"><div class="narrow article">
+  <p class="lead">My Electrical Vehicles is a student project for the course ENM3005 Technology Marketing at Bahçeşehir University, Istanbul.</p>
+  <p>We built this site to answer one simple question that many people ask: <b>which electric car should I buy?</b> Most comparison sites show prices for one country only. Because the electric car market looks very different in Germany, Türkiye or the Gulf, we wanted a tool that starts with <b>your market</b>.</p>
+  <h2>What we did</h2>
+  <ul>
+    <li>Selected <b>112 electric models</b> from 43 brands, from the Dacia Spring to the Mercedes EQS, including Togg.</li>
+    <li>Collected technical data (battery, real-world range, efficiency) from EV Database.</li>
+    <li>Researched local starting prices in <b>26 countries</b> across Europe, Türkiye, the Middle East and Africa, each with its source and date.</li>
+    <li>Built the EV Finder, which converts prices at today's exchange rate (ECB reference rates).</li>
+    <li>Write short news posts every week about the EV market.</li>
+  </ul>
+  <h2>How to read our prices</h2>
+  <p>In Germany, the Netherlands and the UK, prices are for the exact version shown. In the other countries we show the <b>starting price</b> of the cheapest version sold there. Where we could not find a reliable price, the finder shows an EU reference price and asks you to contact a local dealer. Prices change often, so always confirm with the dealer.</p>
+  <h2>Data sources</h2>
+  <p>EV Database (specifications, Germany, Netherlands, UK) · L'Observatoire de la Bagnole (France) · Patentati (Italy) · autonomiacocheselectricos.es (Spain) · e-move.at (Austria) · elbilguide.dk (Denmark) · evuutiset.fi (Finland) · evfakta.no (Norway) · gocar.gr (Greece) · wattbox.cz (Czechia) · evrate.co.il (Israel) · DonanımHaber (Türkiye) · and others listed in our dataset. Exchange rates: European Central Bank.</p>
+  <h2>Team</h2>
+  <p><b>Zeynep Erim</b> – Management Engineering student, Bahçeşehir University.</p>
+  <p style="color:var(--mute);font-size:14px">This website is for educational purposes. It is not affiliated with any car manufacturer or dealer.</p>
+</div></section><footer class="band sitefoot"><div class="wrap">
+  <span>© 2026 myelectricalvehicles.com · A student project by Zeynep Erim, Bahçeşehir University (ENM3005 Technology Marketing)</span>
+  <span>Data: EV Database and national price sources · Prices change often, check with your dealer</span>
+</div></footer>
+<script>
+(()=>{const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ document.querySelectorAll('.sec-head,.cards>*,.tools>*,.vid,.step,.statbar,.page-head>*,.article h2,.figure-box,.callout,.box,.out,.res>*').forEach((el,i)=>{el.classList.add('rv');el.style.transitionDelay=((i%4)*70)+'ms'});
+ if(rm||!('IntersectionObserver' in window)){document.querySelectorAll('.rv').forEach(e=>e.classList.add('in'));}
+ else{const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -8% 0px'});document.querySelectorAll('.rv').forEach(e=>io.observe(e));}
+ const art=document.querySelector('.hero-art');
+ if(art&&!rm)addEventListener('scroll',()=>{const y=Math.min(scrollY,700);art.style.transform=`translateY(${y*0.12}px) scale(${1+y/4000})`},{passive:true});
+ const ch=document.querySelectorAll('.chapter'),sl=document.querySelectorAll('.slide');
+ if(ch.length){const so=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const i=e.target.dataset.i;sl.forEach(s=>s.classList.toggle('on',s.dataset.i===i));ch.forEach(c=>c.classList.toggle('on',c.dataset.i===i))}}),{rootMargin:'-45% 0px -45% 0px'});ch.forEach(c=>so.observe(c));}
+})();
+</script>
+</body>
+</html>
