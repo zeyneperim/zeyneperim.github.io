@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EV Finder – My Electrical Vehicles</title>
+<meta name="description" content="Find the best-value electric car for your budget, range and market.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+/* VOICE work tool, a buyer's guide made by students
+   IDEA a price-vs-range map: every car is a dot, your budget and range are the walls
+   PICTURE scatter of price (x) vs real range (y) for the chosen market, matches lit in mint, top pick labelled
+   COLOUR white / near-black ink, one mint field (#b8f5d0) for the top pick, greys for the rest
+   TYPE Space Grotesk 700 + Inter
+   LAYOUT laptop: title + market across the top, controls left, map + top pick right, cards below; phone: title, market, map, controls, cards */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0f0e);--ink:light-dark(#0d0f0e,#eef3f0);--mute:light-dark(#5d6661,#9aa59f);--line:light-dark(#e3e7e5,#262b29);--soft:light-dark(#f4f6f5,#161a18);--mint:light-dark(#b8f5d0,#b8f5d0);--mintink:#08311b;--dot:light-dark(#c9cfcc,#3a413d);--hit:light-dark(#0d0f0e,#b8f5d0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,.num{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0}
+h1{font-size:clamp(30px,4.4vw,48px)}
+h2{font-size:20px;margin-bottom:10px}
+.top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:end;border-bottom:1px solid var(--line);padding-bottom:22px}
+.lede{color:var(--mute);margin:10px 0 0;max-width:60ch}
+label{font-size:14px;font-weight:600;display:block;margin-bottom:6px}
+select,input[type=number]{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1.5px solid var(--ink);border-radius:10px;padding:10px 12px;width:100%;min-height:46px}
+.market select{font-size:18px;font-weight:600}
+.rateline{font-size:13px;color:var(--mute);margin-top:8px}
+.main{display:grid;grid-template-columns:300px minmax(0,1fr);gap:28px;margin-top:24px}
+.panel{display:grid;gap:18px;align-content:start}
+.ctl{background:var(--soft);border-radius:14px;padding:16px}
+.row{display:flex;flex-direction:column;gap:2px}.row label{margin:0}
+.val{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--ink);height:28px;margin:4px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:inherit;font-size:14px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.check{display:flex;gap:10px;align-items:center;font-size:14px;font-weight:500}
+.check input{width:20px;height:20px;accent-color:var(--ink)}
+.reset{font:inherit;font-size:14px;background:none;border:0;color:var(--ink);text-decoration:underline;cursor:pointer;padding:6px 0;justify-self:start}
+.viz{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:18px}
+.fig{position:relative;min-height:380px;border:1px solid var(--line);border-radius:14px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:12px Inter,sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.pick{background:var(--mint);color:var(--mintink);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:10px}
+.pick .k{font-size:13px;font-weight:600}
+.pick .nm{font-family:"Space Grotesk",sans-serif;font-size:26px;font-weight:700;line-height:1.05}
+.pick .num{font-size:clamp(28px,3vw,36px)}
+.pick .approx{font-size:15px}
+.pick dl{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;margin:6px 0 0}
+.pick dt{font-size:12px}.pick dd{margin:0;font-weight:600;font-size:16px}
+.pick .none{font-size:16px}
+.sum{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:28px 0 12px}
+.sum select{width:auto;min-height:40px;padding:6px 10px;font-size:15px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.card{border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:6px;scroll-margin-top:20px}
+.card.sel{outline:3px solid var(--mint);outline-offset:-1px}
+.card .b{font-size:13px;color:var(--mute)}
+.card .m{font-weight:600;font-size:17px;line-height:1.25}
+.card .p{font-family:"Space Grotesk",sans-serif;font-size:22px;font-weight:700;margin-top:4px;white-space:nowrap}
+.card .a{font-size:14px;color:var(--mute)}
+.card .dealer{font-size:15px;font-weight:600}
+.bar{height:8px;background:var(--soft);border-radius:4px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--ink)}
+.specs{display:flex;gap:14px;font-size:13px;color:var(--mute);flex-wrap:wrap}
+.specs b{color:var(--ink);font-weight:600}
+.empty{padding:28px;border:1px dashed var(--line);border-radius:14px;color:var(--mute)}
+.foot{font-size:13px;color:var(--mute);border-top:1px solid var(--line);margin-top:30px;padding-top:14px}
+@media(max-width:980px){.viz{grid-template-columns:minmax(0,1fr)}.pick{display:grid;grid-template-columns:1fr 1fr;gap:10px 18px}.pick dl{grid-column:1/-1;grid-template-columns:repeat(4,1fr)}}
+@media(max-width:760px){.top{grid-template-columns:minmax(0,1fr)}.main{grid-template-columns:minmax(0,1fr)}.panel{order:2}.vizwrap{order:1}.fig{min-height:300px}.pick{grid-template-columns:1fr}.pick dl{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body><header class="site"><div class="wrap">
+  <a class="logo" href="index.html"><i>⚡</i>My Electrical Vehicles</a>
+  <nav class="nav" aria-label="Main"><a href="index.html">Home</a><a href="finder.html" aria-current=page>EV Finder</a><a href="blog.html">News</a><a href="about.html">About</a></nav>
+</div></header>
+
+<div class="band"><div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Which electric car should I buy?</h1>
+      <p class="lede">Pick your market, set a budget and the range you need. We compare 112 electric cars and show prices in the local currency, with an approximate conversion at today's exchange rate.</p>
+    </div>
+    <div class="market">
+      <label for="market">1. Where are you buying?</label>
+      <select id="market"></select>
+      <div class="rateline" id="rateline">Loading exchange rates…</div>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="panel">
+      <div class="ctl">
+        <div class="row"><label for="budget">2. Maximum budget</label><span class="val" id="budgetVal"></span></div>
+        <input type="range" id="budget">
+      </div>
+      <div class="ctl">
+        <div class="row"><label for="range">3. Minimum real range</label><span class="val" id="rangeVal"></span></div>
+        <input type="range" id="range" min="150" max="600" step="25" value="150">
+      </div>
+      <div class="ctl">
+        <label>4. Body type</label>
+        <div class="chips" id="bodies"></div>
+      </div>
+      <div class="ctl">
+        <label for="brand">5. Brand</label>
+        <select id="brand"></select>
+      </div>
+      <div class="ctl">
+        <label for="disp">Show approximate price in</label>
+        <select id="disp"><option>EUR</option><option>USD</option><option>GBP</option><option>TRY</option></select>
+        <label class="check" style="margin-top:12px"><input type="checkbox" id="onlyPriced" checked> Only cars with a price in this market</label>
+      </div>
+      <button class="reset" id="reset" type="button">Reset filters</button>
+    </div>
+
+    <div class="vizwrap">
+      <div class="viz">
+        <div class="fig" id="fig" aria-label="Price versus range chart"></div>
+        <aside class="pick" id="pick"></aside>
+      </div>
+    </div>
+  </div>
+
+  <div class="sum">
+    <h2 id="count" style="margin:0"></h2>
+    <label class="check" style="margin:0">Sort by
+      <select id="sort"><option value="value">Best value (km per money)</option><option value="price">Lowest price</option><option value="range">Longest range</option></select>
+    </label>
+  </div>
+  <div class="cards" id="cards"></div>
+
+  <p class="foot" id="foot"></p>
+</div></div>
+
+<script>
+{
+const D={"models":[[1,"Dacia","Spring Electric 80","Hatchback",27.5,175,157,17900],[2,"Smart","#2 35.8 kWh","Hatchback",35.0,220,159,19990],[3,"Leapmotor","T03","Hatchback",36.0,225,160,18900],[4,"Renault","Twingo E-Tech Urban Range","Hatchback",27.5,185,149,19990],[5,"BYD","DOLPHIN SURF 43.2 kWh Boost","Hatchback",43.2,270,160,25490],[6,"Citroën","ë-C3 Comfort Range 44 kWh","Hatchback",43.8,255,172,23450],[7,"Hyundai","INSTER Long Range","Hatchback",46.0,300,153,26150],[8,"Fiat","500e Hatchback 42 kWh","Hatchback",37.3,235,159,24275],[9,"Fiat","Grande Panda 44 kWh","Hatchback",43.8,255,172,25773],[10,"CUPRA","Raval 99 kW - 37 kWh","Hatchback",37.5,240,156,27990],[11,"MG","MG4 Urban Comfort Long Range","Hatchback",52.8,320,165,28950],[12,"Leapmotor","B10 60.8 kWh","SUV",59.0,335,176,29495],[13,"Volkswagen","ID. Polo 99 kW - 37 kWh","Hatchback",37.5,245,153,28243],[14,"Fiat","600e","SUV",50.8,310,164,29999],[15,"Renault","5 E-Tech 52kWh 150hp","Hatchback",52.0,345,151,28831],[16,"Peugeot","e-208 54 kWh","Hatchback",50.8,335,152,29215],[17,"Citroën","ë-C3 Aircross Extended Range 54 kWh","SUV",52.8,285,185,29155],[18,"Opel","Corsa Electric 54 kWh","Hatchback",50.8,335,152,31490],[19,"Mini","Cooper E","Hatchback",36.6,250,146,28500],[20,"Omoda","5 EV","SUV",58.9,330,178,31990],[21,"Hyundai","IONIQ 3 61 kWh","Hatchback",58.0,370,157,26373],[22,"Renault","4 E-Tech 52kWh 150hp","SUV",52.0,315,163,28351],[23,"Jaecoo","5 EV","SUV",58.9,325,181,32400],[24,"Ford","Puma Gen-E","SUV",46.8,300,156,31469],[25,"Opel","Frontera Electric 54 kWh","SUV",52.8,285,185,32128],[26,"Kia","EV2 61 kWh","SUV",58.0,360,161,29071],[27,"Lancia","Ypsilon 54 kWh","Hatchback",50.8,325,156,33700],[28,"Škoda","Epiq 55","SUV",51.7,320,162,31415],[29,"BYD","ATTO 2 64.8 kWh","SUV",64.8,340,191,34490],[30,"Smart","#1 Pro","SUV",47.0,250,188,34520],[31,"Nissan","Micra Extended Range 52 kWh","Hatchback",52.0,345,151,28711],[32,"Mini","Aceman E","SUV",38.5,230,167,31000],[33,"Jeep","Avenger Electric","SUV",50.8,310,164,34995],[34,"Opel","Mokka Electric","SUV",50.8,285,178,34999],[35,"Citroën","ë-C4 54 kWh","Hatchback",50.8,325,156,34750],[36,"Suzuki","e VITARA 61 kWh 2WD","SUV",59.8,330,181,33572],[37,"Toyota","Urban Cruiser 61.1 kWh","SUV",59.8,330,181,35795],[38,"Alfa Romeo","Junior Elettrica 54 kWh","SUV",50.8,320,159,35950],[39,"MG","MG4 Premium Long Range","Hatchback",61.7,360,171,35950],[40,"Renault","Megane E-Tech 67 kWh 220hp","SUV",67.0,420,160,34107],[41,"Alpine","A290 Electric 180 hp","Hatchback",52.0,310,168,36265],[42,"Peugeot","e-2008 54 kWh","SUV",50.8,300,169,33651],[43,"MG","MGS5 EV Long Range","SUV",null,365,null,36850],[44,"Tesla","Model 3 Standard RWD","Sedan",60.0,460,130,36990],[45,"Hyundai","Kona Electric 64.8 kWh","SUV",65.4,390,168,36995],[46,"Opel","Astra Electric 58 kWh","Hatchback",55.4,345,161,34167],[47,"Volkswagen","ID.3 Neo 140 kW - 58 kWh","Hatchback",58.0,365,159,37490],[48,"Peugeot","e-308 58 kWh","Hatchback",55.4,345,161,35450],[49,"Geely","E5 Pro","SUV",60.22,330,182,37990],[50,"Nissan","LEAF Extended Range 75 kWh","SUV",75.1,455,165,38668],[51,"Volvo","EX30 P5 Long Range","SUV",65.0,365,178,39995],[52,"XPENG","L03 RWD Long Range","Sedan",70.4,425,166,38600],[53,"Mazda","6e 78 kWh","Sedan",77.0,470,164,40990],[54,"BYD","ATTO 3 Evo RWD Design","SUV",74.8,405,185,40990],[55,"Tesla","Model Y RWD","SUV",60.0,380,158,40970],[56,"CUPRA","Born 170 kW - 79 kWh","Hatchback",79.0,485,163,40990],[57,"Kia","EV3 Long Range","SUV",78.0,455,171,40995],[58,"Kia","EV4 Hatchback 81.4 kWh","Hatchback",78.0,505,154,39862],[59,"Peugeot","e-3008 73 kWh","SUV",73.0,380,192,41990],[60,"Opel","Grandland Electric 73 kWh","SUV",73.0,375,195,41999],[61,"Renault","Scenic E-Tech 89 kWh 220hp","SUV",89.0,500,178,39862],[62,"Ford","Explorer Extended Range RWD","SUV",79.0,450,176,42548],[63,"Škoda","Elroq 85","SUV",77.0,450,171,42638],[64,"Toyota","C-HR+ 77 kWh","SUV",72.0,430,167,42560],[65,"Kia","EV5 81.4 kWh","SUV",78.0,410,190,44495],[66,"Volkswagen","ID.4 Pro 77 kWh","SUV",77.0,450,171,44990],[67,"Peugeot","e-5008 73 kWh","SUV",73.0,370,197,44990],[68,"Ford","Capri Extended Range RWD","SUV",79.0,470,168,45750],[69,"Audi","Q4 e-tron","SUV",59.0,340,174,45990],[70,"Toyota","bZ4X FWD 73.1 kWh","SUV",69.0,385,179,45995],[71,"Škoda","Enyaq 85","SUV",77.0,460,167,46490],[72,"Volvo","EX40 P5 Long Range","SUV",79.0,400,198,46995],[73,"Hyundai","IONIQ 5 84 kWh RWD","SUV",80.0,450,178,46995],[74,"Volvo","EC40 P5 Long Range","SUV",79.0,420,188,48495],[75,"Volkswagen","ID.7 77 kWh","Sedan",77.0,475,162,48990],[76,"XPENG","G6 RWD Long Range","SUV",80.0,450,178,47600],[77,"Kia","EV6 Long Range 2WD","SUV",80.0,455,176,49495],[78,"BYD","SEAL 82.5 kWh RWD Design","Sedan",82.5,480,172,49690],[79,"Genesis","GV60 Pure","SUV",80.0,425,188,49990],[80,"BYD","SEALION 7 82.5 kWh RWD Comfort","SUV",82.5,420,196,49990],[81,"BMW","iX1 eDrive20","SUV",65.2,400,163,39946],[82,"Mercedes-Benz","GLA 250+","SUV",85.0,500,170,52344],[83,"Hyundai","IONIQ 6 84 kWh RWD","Sedan",80.0,545,147,39856],[84,"Mercedes-Benz","CLA 250+","Sedan",85.0,585,145,51859],[85,"Lexus","RZ 350e","SUV",72.0,395,182,53995],[86,"Volkswagen","ID. Buzz NWB Pro","MPV",79.0,365,216,54890],[87,"Ford","Mustang Mach-E ER RWD","SUV",88.0,475,185,55400],[88,"DS Automobiles","N°8 FWD","SUV",73.7,415,178,55500],[89,"MG","IM5 Long Range","Sedan",96.5,515,187,53990],[90,"Polestar","4 SUV Rear Motor","SUV",94.0,490,192,55800],[91,"Zeekr","7X Long Range RWD","SUV",97.0,505,192,56990],[92,"Audi","A6 Sportback e-tron","Sedan",75.8,485,156,59990],[93,"Audi","Q6 SUV e-tron","SUV",75.8,395,192,61990],[94,"BMW","iX3 40","SUV",82.6,510,162,62592],[95,"NIO","ET5 Standard Range","Sedan",73.5,410,179,62700],[96,"Mercedes-Benz","GLC 250","SUV",85.0,500,170,63939],[97,"Volvo","EX60 P6","SUV",80.0,455,176,62990],[98,"BMW","i4 eDrive40","Sedan",81.3,525,155,61300],[99,"Volvo","ES90 Single Motor","Sedan",88.0,505,174,67995],[100,"Hyundai","IONIQ 9 110.3 kWh RWD","SUV",106.0,505,210,68995],[101,"Kia","EV9 99.8 kWh RWD","SUV",96.0,450,213,66690],[102,"BMW","i5 eDrive40 Sedan","Sedan",81.2,480,169,70900],[103,"Polestar","3 Rear Motor","SUV",88.0,440,200,78900],[104,"Porsche","Macan Electric","SUV",94.9,495,192,82200],[105,"BMW","iX xDrive 45","SUV",94.8,470,202,83500],[106,"Volvo","EX90 Twin Motor","SUV",102.0,480,213,88995],[107,"Lucid","Air Pure RWD","Sedan",88.0,580,152,85900],[108,"Audi","e-tron GT quattro","Sedan",97.0,540,180,99990],[109,"Porsche","Taycan","Sedan",82.3,495,166,102600],[110,"Mercedes-Benz","EQS 450+","Sedan",122.0,765,159,108567],[111,"Togg","T10X Long Range RWD","SUV",85.0,440,193,41950],[112,"Togg","T10F Long Range RWD","Sedan",85.0,490,173,41200]],"prices":{"DE":{"1":17900,"2":19990,"3":18900,"4":19990,"5":27490,"6":23450,"7":26150,"9":25990,"10":29850,"11":28990,"13":29195,"14":31990,"15":29490,"16":37675,"17":31240,"18":31490,"19":28500,"20":34900,"21":32950,"23":32400,"24":36900,"25":33040,"26":33490,"28":32100,"29":41990,"30":39490,"31":31290,"32":31000,"33":38500,"34":36990,"35":34750,"36":36490,"37":39990,"38":42400,"39":42990,"40":35250,"41":37000,"42":40700,"43":43490,"44":37970,"46":36490,"47":39195,"48":42635,"49":37990,"50":41200,"51":43490,"52":38600,"53":47490,"54":44990,"55":40970,"59":48090,"60":45550,"61":42850,"62":48900,"63":46890,"64":45990,"65":45990,"67":50640,"68":51400,"69":47500,"70":47990,"71":50990,"72":53090,"76":47600,"77":49990,"78":49990,"79":53500,"80":49990,"81":49400,"82":54978,"83":55600,"84":55728,"85":57100,"86":56061,"87":59200,"88":58800,"89":53990,"90":57900,"92":62800,"93":63500,"94":63400,"96":64736,"97":62990,"98":61300,"99":71490,"100":70850,"101":66690,"102":70900,"103":78900,"104":82200,"105":83500,"106":89990,"107":85900,"108":108900,"109":102600,"110":108635,"111":41950,"112":41200},"NL":{"1":19500,"2":19990,"3":20250,"4":20990,"5":25490,"6":26050,"7":26195,"8":26499,"9":26499,"10":27990,"11":28950,"12":29495,"13":29490,"14":29999,"15":30490,"16":30650,"17":31050,"18":31499,"19":31690,"20":31990,"21":31995,"22":32190,"23":32990,"24":33395,"25":33499,"26":33595,"27":33700,"28":33990,"29":34490,"30":34520,"31":34610,"32":34690,"33":34995,"34":34999,"35":35490,"36":35499,"37":35795,"38":35950,"39":35950,"40":35990,"41":36600,"42":36615,"43":36850,"44":36990,"45":36995,"46":36999,"47":37490,"48":37500,"49":37990,"50":38990,"51":39995,"52":39990,"53":40990,"54":40990,"55":40990,"56":40990,"57":40995,"58":40995,"59":41990,"60":41999,"61":42990,"62":43850,"63":43990,"64":43995,"65":44495,"66":44990,"67":44990,"68":45750,"69":45990,"70":45995,"71":46490,"72":46995,"73":46995,"74":48495,"75":48990,"76":48990,"77":49495,"78":49690,"79":49990,"80":50690,"81":51005,"82":52344,"83":52995,"84":53554,"85":53995,"86":54890,"87":55400,"88":55500,"89":55799,"90":55800,"91":56990,"92":59990,"93":61990,"94":62592,"95":62700,"96":63939,"97":63995,"98":64776,"99":67995,"100":68995,"101":69295,"102":73819,"103":79800,"104":86300,"105":87030,"106":88995,"107":88900,"108":99990,"109":107900,"110":108567},"GB":{"2":20000,"3":16295,"5":21975,"6":21215,"7":24545,"8":20245,"9":21495,"10":25495,"11":25995,"13":23555,"14":25495,"15":24045,"16":24365,"17":24315,"18":27400,"19":26905,"20":33065,"21":21995,"22":23645,"23":27505,"24":26245,"25":26795,"26":24245,"28":26200,"29":34975,"30":32960,"31":23945,"32":29060,"33":32099,"34":31005,"35":30995,"36":27999,"37":33495,"38":32500,"39":30495,"40":28445,"41":30245,"42":28065,"43":31495,"44":37990,"45":31250,"46":28495,"47":33995,"48":29565,"50":32249,"51":37260,"52":35990,"53":38995,"54":38990,"55":44990,"56":35495,"57":34555,"58":33245,"59":35565,"60":35045,"61":33245,"62":35485,"63":35560,"64":35495,"65":39345,"67":40665,"68":43285,"69":46260,"70":45795,"71":40560,"72":43860,"73":44195,"74":45860,"75":51530,"76":44990,"77":45635,"78":45730,"79":54115,"80":47025,"81":33315,"82":45400,"83":33240,"84":43250,"85":48365,"86":59405,"87":59390,"88":50790,"89":45495,"90":54750,"92":62590,"93":60565,"94":53250,"96":55495,"97":56860,"98":59465,"99":67560,"100":64995,"101":66645,"102":67795,"103":76540,"104":69865,"105":75405,"106":79060,"108":88605,"110":104540},"AE":{"44":144990,"55":178670,"78":149900,"80":158900},"AT":{"1":17990,"3":21490,"4":19990,"5":22390,"6":22890,"7":26990,"8":24150,"9":24150,"10":25900,"11":24640,"12":29900,"13":33790,"14":31650,"15":27560,"16":32260,"17":27880,"18":30990,"19":30200,"21":29990,"22":29560,"23":30990,"24":36890,"25":29990,"26":27090,"28":26880,"29":32490,"30":32800,"31":27990,"32":33100,"33":36600,"34":35990,"35":35875,"36":33590,"37":35990,"39":38890,"40":40090,"41":38700,"42":34160,"43":34640,"44":37970,"45":32490,"46":38390,"47":34490,"48":37150,"51":32990,"53":44475,"54":42990,"55":41970,"56":38400,"57":37490,"58":39590,"59":44600,"60":45490,"61":45090,"62":41200,"63":36880,"64":40990,"65":45590,"66":42490,"67":46850,"68":43700,"69":48676,"70":42690,"71":46680,"72":45990,"73":45990,"74":50690,"75":52490,"76":43600,"77":49190,"78":50990,"80":49990,"81":46788,"83":45990,"84":49950,"85":56900,"86":54591,"87":55100,"88":58250,"90":59990,"92":64900,"93":59365,"94":63400,"95":59990,"96":72450,"97":63490,"98":52992,"99":68490,"100":70990,"101":69990,"102":67860,"103":79900,"104":83835,"105":82950,"106":84100,"108":110334,"109":105410,"110":111600},"BE":{"1":16990,"3":19200,"4":19500,"5":21440,"6":23300,"7":25599,"8":30490,"9":23900,"10":25000,"15":24900,"16":32490,"17":26980,"24":35890,"29":34990,"33":36100,"37":35990,"38":42200,"40":35990,"44":42990,"45":36990,"54":38990,"55":39990,"56":37990,"57":41990,"62":45990,"64":42500,"66":45990,"68":42990,"69":47900,"70":44800,"71":43990,"73":41990,"77":44990,"78":42500,"80":52990,"81":54900,"83":44990,"93":74900,"94":62900,"98":64900,"100":59990,"102":73900,"105":91900,"108":113000},"CH":{"1":17990,"4":18900,"8":24990,"10":35550,"24":35700,"44":37980,"55":39990,"62":50400,"70":39900},"CZ":{"1":419900,"3":470000,"4":499000,"5":499900,"6":585000,"7":599990,"8":699900,"9":589900,"10":764900,"11":599990,"12":790000,"13":619000,"14":799900,"15":684000,"16":725000,"17":695000,"18":799990,"19":707200,"20":809000,"21":719990,"22":735000,"23":819000,"24":878000,"25":759990,"26":704980,"28":619000,"29":918000,"30":899000,"31":659000,"32":756600,"33":899000,"34":949990,"35":854900,"36":797500,"37":859000,"38":979000,"40":960000,"41":939000,"42":795000,"43":789990,"44":899990,"45":799990,"46":979990,"47":749000,"48":985000,"50":899900,"51":815000,"52":859900,"55":1004990,"56":1199900,"57":909980,"58":949980,"60":1199990,"61":1130000,"63":882000,"64":999000,"78":999000},"DK":{"4":146990,"5":149995,"6":139990,"7":174995,"8":189990,"9":189990,"10":189990,"11":174999,"12":199990,"13":189995,"15":184990,"16":169990,"17":199990,"19":224800,"20":234900,"22":199990,"23":209900,"24":209990,"25":199990,"26":184999,"29":224995,"30":289990,"31":189900,"33":199990,"34":224990,"35":314990,"36":229990,"37":234990,"38":234990,"39":219999,"40":244990,"41":264990,"42":199990,"43":199999,"44":269990,"45":219995,"46":379990,"47":249995,"48":304990,"50":249900,"51":244900,"52":239995,"53":299990,"54":279995,"55":304990,"56":249990,"57":249999,"58":264999,"59":279990,"60":279990,"61":309990,"62":264990,"63":260095,"64":299990,"65":299999,"66":299995,"67":314990,"68":284990,"69":369990,"70":299990,"71":304995,"72":351000,"73":279995,"74":351000,"75":369995,"76":299995,"77":294900,"78":319995,"79":579990,"80":329995,"81":369900,"82":385900,"83":279995,"84":399900,"85":649990,"86":349995,"87":329990,"89":389999,"90":465000,"91":374900,"92":519990,"93":519990,"94":599000,"95":449900,"96":619900,"97":544900,"98":449900,"100":509995,"101":449999,"102":519900,"103":675000,"104":729900,"105":750000,"106":879900,"108":929990,"109":929900,"110":1159000},"ES":{"1":16245,"3":18859,"4":19862,"5":20140,"6":19550,"7":20130,"8":24450,"9":22553,"10":29820,"11":25490,"12":29900,"13":21483,"14":31950,"15":23821,"17":25990,"19":30720,"20":29990,"21":29995,"22":28719,"24":28804,"25":29100,"26":29450,"27":32125,"28":26909,"29":29990,"31":25950,"32":32720,"35":28790,"43":33340,"45":29840,"47":28750,"44":36990,"54":36312,"55":40990,"64":36375,"70":38875,"73":44790,"76":40663,"78":38210,"80":45150,"100":70080,"104":83296,"16":33500,"18":32800,"30":37500,"39":30700,"40":36500,"50":34000,"51":37500,"56":39000,"57":34200,"62":46500,"63":35000,"75":57900,"83":49500,"84":54700,"90":65900,"92":67980,"93":76400,"94":69900,"98":57900,"101":78500,"109":105000,"110":115000},"FI":{"5":24590,"6":29290,"7":25999,"10":27800,"11":24900,"12":32900,"13":26990,"14":31390,"15":27990,"17":31200,"18":32390,"19":30300,"21":29990,"22":32990,"24":35090,"25":27990,"26":29390,"28":27890,"29":37390,"30":39990,"31":28990,"32":32600,"33":35490,"34":37990,"35":37800,"36":38690,"37":39390,"38":37390,"42":31390,"43":31800,"44":36990,"45":41999,"46":41790,"47":35390,"48":45390,"50":37390,"51":35300,"52":36900,"53":44300,"54":41990,"55":41990,"56":39700,"57":37890,"58":38990,"59":44390,"60":44690,"61":43990,"62":39890,"63":38995,"64":44990,"65":49390,"66":44990,"67":46390,"68":42190,"69":54990,"70":39390,"71":44930,"72":48600,"73":41399,"74":48600,"75":49990,"76":45990,"77":45790,"78":49690,"80":54490,"81":46390,"82":47390,"83":46399,"84":49990,"85":54390,"86":49390,"87":48990,"90":59300,"91":61000,"92":59990,"93":69990,"94":64890,"96":64990,"97":62700,"98":57390,"99":73350,"100":73990,"101":75976,"102":72390,"103":79300,"104":79390,"105":87390,"106":89350,"108":119990,"109":109390,"110":116800},"FR":{"1":17900,"3":17580,"4":19490,"6":20390,"5":24490,"7":25600,"8":28900,"9":23900,"10":36100,"11":24995,"12":31400,"13":24995,"14":36400,"15":28490,"16":28400,"17":26090,"18":32090,"19":34000,"21":29995,"22":29990,"23":32490,"24":34990,"25":31490,"26":27340,"28":27670,"29":35990,"32":36000,"33":35990,"34":37490,"35":34500,"36":32500,"38":38500,"39":33490,"40":37900,"41":39500,"42":38500,"43":32490,"44":36990,"45":37300,"46":38990,"47":34990,"48":42600,"49":37990,"50":35300,"51":39100,"52":34990,"53":43900,"54":38990,"55":40990,"56":40070,"57":36490,"58":38690,"59":45090,"60":43890,"61":39990,"62":41490,"63":36020,"64":39600,"65":44990,"66":42000,"67":46690,"68":43490,"69":45990,"70":40900,"71":43710,"72":46950,"73":46200,"74":53450,"75":53000,"76":42990,"77":49990,"78":47990,"80":46990,"81":46990,"82":44400,"84":48050,"85":61000,"87":52490,"88":46990,"89":53990,"90":56800,"91":52990,"92":64950,"93":70900,"94":66050,"96":64900,"97":67500,"98":57850,"99":74400,"100":70850,"101":65400,"102":76250,"103":79800,"104":84100,"105":89400,"106":95700,"108":119000,"109":106500,"110":108900},"GR":{"2":21490,"3":19990,"4":19490,"5":20790,"6":23800,"7":25390,"8":33190,"9":24990,"10":27900,"12":32790,"13":24990,"14":37690,"15":26900,"16":31600,"17":26900,"18":30500,"19":33450,"20":37500,"21":31490,"22":28900,"23":35900,"24":36406,"25":26100,"26":31490,"28":28700,"29":36990,"30":36950,"31":26900,"32":35450,"33":34900,"34":33600,"35":34500,"36":30670,"38":36900,"39":32250,"42":34800,"43":33650,"44":36990,"45":32290,"46":43900,"47":36990,"48":40300,"49":32990,"51":39184,"53":43490,"54":39990,"55":40990,"56":37990,"57":39990,"59":41500,"60":44800,"62":44763,"63":36950,"64":36990,"66":46000,"67":53900,"68":47263,"69":48580,"70":40420,"71":42950,"72":48588,"73":40790,"74":56110,"75":58900,"76":43990,"77":49990,"78":51990,"80":49990,"81":47950,"82":53700,"84":49550,"85":59700,"86":51000,"87":63780,"88":56900,"91":53990,"92":60980,"93":66980,"94":63000,"95":54300,"96":71950,"97":60900,"98":53650,"99":77736,"101":77900,"102":75100,"104":86710,"105":91500,"106":112654,"109":108190,"110":114900},"HU":{"1":6591000,"5":9161100,"6":7854600,"7":9613500,"8":10136100,"9":10136100,"10":10120500,"14":12476100,"17":10389600,"21":11290500,"23":12636000,"24":14391000,"29":12476100,"35":12499500,"38":16536000,"41":14430000,"81":18681000},"IE":{"1":15990,"59":48990},"IL":{"3":92900,"5":114990,"12":139900,"15":168990,"19":234900,"23":150900,"29":148990,"30":196990,"32":259900,"36":154990,"39":142888,"41":204990,"43":138888,"44":194295,"45":174990,"49":161990,"51":179900,"54":154990,"55":245534,"57":169900,"63":182990,"64":179990,"69":314900,"73":214990,"76":201990,"78":198990,"80":198990,"81":379900,"82":359900,"83":224990,"84":309900,"85":299990,"86":385000,"88":458000,"91":233990,"92":532500,"93":404900,"94":489900,"96":439900,"98":494900,"99":399900,"100":354991,"101":399000,"104":587000,"105":604900,"106":739900,"109":757000},"IT":{"1":17900,"5":18310,"6":18900,"7":27650,"8":19950,"9":20950,"10":31950,"14":25950,"17":26990,"21":29900,"23":29065,"24":29250,"26":23905,"29":30290,"33":32400,"35":33500,"38":28400,"41":36000,"45":38700,"54":36150,"56":41750,"57":30286,"58":33913,"62":42000,"68":44500,"69":42676,"73":42800,"78":40550,"80":43950,"81":42160,"83":47850,"87":59900,"88":48698,"92":68000,"93":67800,"94":63900,"98":59900,"100":64100,"102":74400,"105":74358,"108":112900,"4":19500,"11":25490,"12":29900,"15":24950,"16":35430,"18":34400,"19":29500,"22":29950,"25":31500,"27":35400,"28":36100,"30":37130,"31":29500,"32":32100,"34":37100,"36":36900,"39":35490,"40":39850,"42":39500,"43":32990,"44":37970,"46":40450,"47":36800,"48":40200,"50":36950,"53":42650,"55":41970,"59":43780,"60":41500,"61":39950,"63":39900,"64":40800,"65":44750,"66":40150,"67":48030,"70":42500,"71":43500,"77":46750,"82":46972,"84":50638,"85":59900,"90":55900,"96":64496,"101":83750,"103":83600,"104":85899,"109":107590,"110":97402,"72":40900,"74":53300,"13":26100},"MA":{"1":199000,"8":269000,"19":519000,"32":549000,"39":289000,"40":449000,"44":459000,"45":337900,"51":379000,"54":339000,"55":519000,"66":519000,"73":539000,"77":549000,"78":359900,"80":489900,"83":559000,"87":569000,"105":1289000},"NO":{"6":234900,"7":244900,"8":369900,"10":249900,"11":199900,"13":249900,"15":249900,"16":289900,"19":315683,"20":299900,"21":279900,"22":249900,"23":299900,"24":348700,"25":234900,"26":279900,"28":292300,"30":357900,"31":259900,"32":336911,"33":299900,"34":344900,"35":299900,"36":349900,"37":330100,"38":364900,"39":299900,"40":339900,"41":399900,"42":346900,"43":294900,"44":333217,"45":329900,"47":324900,"50":349900,"51":309900,"52":299900,"53":382100,"55":499990,"56":359900,"57":359900,"58":379900,"59":469900,"60":459900,"61":319900,"62":426700,"63":347900,"64":446500,"65":459900,"66":490900,"67":519900,"68":447700,"69":499900,"70":458100,"71":535900,"72":489900,"73":465375,"74":524900,"75":599900,"76":469900,"77":479900,"78":469900,"80":499900,"81":519000,"82":559900,"83":477900,"84":542900,"85":576200,"86":611500,"87":554000,"89":424900,"90":579900,"91":599900,"92":699900,"93":729900,"94":826541,"96":673900,"97":649900,"98":659899,"99":649000,"100":699900,"101":749900,"102":944475,"103":779900,"104":907530,"105":937875,"106":899900,"107":1009000,"108":999900,"109":1241115,"110":1230900},"PL":{"1":66500,"6":88900,"7":103900,"15":120900,"16":129100,"17":120800,"22":129900,"26":99900,"29":129900,"44":156240,"57":169000,"63":153000,"73":214900,"75":157890,"83":159910},"PT":{"1":16900,"4":19620},"QA":{"50":126900,"72":190000,"73":190900,"108":418500},"SA":{"107":275000,"44":171568,"51":148900,"54":99900,"55":199990,"65":185149,"76":169483,"77":205000,"78":133900,"82":314900,"87":301185,"90":292000,"101":285600,"103":340000,"104":310200,"106":290000,"109":496700,"110":687000},"SE":{"14":349900,"15":299900,"19":399900,"33":399900,"44":559900,"47":399900,"48":399900,"50":299900,"51":396000,"55":554990,"56":399900,"59":499900,"62":699900,"63":424900,"66":499900,"69":569900,"71":499900,"72":546000,"73":574000,"75":599900,"77":539900,"78":499900,"83":586000,"85":699900,"87":579000,"90":746000,"92":799900,"98":612000,"99":999900,"100":899900,"101":674900,"102":749000,"104":1100000,"105":1050000,"107":1500000,"108":1200000},"TR":{"6":1645000,"7":1670000,"8":2379900,"9":1609900,"14":1989900,"15":2140000,"16":2080000,"17":1875000,"18":1890000,"24":3088800,"25":1935000,"26":1819000,"34":3570000,"35":2340000,"40":2386000,"42":2245000,"45":2479000,"55":2474985,"57":2450000,"59":3384500,"60":3200000,"61":3490000,"62":2322000,"63":3315900,"66":3126000,"67":3573500,"68":3211600,"71":4100900,"73":3350000,"75":4415000,"77":3790000,"78":4077000,"81":4304800,"82":4612000,"83":3246000,"94":6819500,"98":5688000,"100":6040000,"101":6540000,"102":7921300,"105":10893300,"110":11845000,"111":1909048,"112":1884980},"ZA":{"5":340000,"19":873500,"32":803400,"38":800000,"51":836000,"54":700000,"44":1100000,"45":900000,"55":1300000,"78":1150000}},"markets":[["DE","Germany","Europe","EUR","EV Database","Dec 2026"],["NL","Netherlands","Europe","EUR","EV Database","Dec 2026"],["GB","United Kingdom","Europe","GBP","EV Database","Dec 2026"],["TR","Türkiye","Türkiye","TRY","DonanımHaber","Dec 2026"],["FR","France","Europe","EUR","L'Observatoire de la Bagnole","4 Dec 2026"],["IT","Italy","Europe","EUR","Patentati.it","2026 (incl. some promo prices)"],["ES","Spain","Europe","EUR","autonomiacocheselectricos.es / autoselectricos.com / somoselectricos.com","Jul–Dec 2026"],["AT","Austria","Europe","EUR","e-move.at","Nov 2026"],["BE","Belgium","Europe","EUR","meilleure-voiture-electrique.be","2026"],["CH","Switzerland","Europe","CHF","topten.ch","2026"],["PT","Portugal","Europe","EUR","plugnow.pt","2 Dec 2026"],["IE","Ireland","Europe","EUR","deenergyhub.ie","Apr 2026"],["NO","Norway","Europe","NOK","evfakta.no","2026"],["SE","Sweden","Europe","SEK","laddtorsk.se","Mar 2026"],["DK","Denmark","Europe","DKK","elbilguide.dk","4 Dec 2026"],["FI","Finland","Europe","EUR","evuutiset.fi","4 Dec 2026"],["PL","Poland","Europe","PLN","lovev.pl","Apr 2026"],["CZ","Czechia","Europe","CZK","wattbox.cz","Dec 2026"],["HU","Hungary","Europe","HUF","evadatbazis.hu","Feb 2026"],["GR","Greece","Europe","EUR","gocar.gr","2026"],["IL","Israel","Middle East","ILS","evrate.co.il","1 Dec 2026"],["AE","United Arab Emirates","Middle East","AED","zigwheels.ae","2026"],["SA","Saudi Arabia","Middle East","SAR","carswitch / yallamotor","2026"],["QA","Qatar","Middle East","QAR","yallamotor","2026"],["MA","Morocco","Africa","MAD","O'Voiture","Q1 2026"],["ZA","South Africa","Africa","ZAR","Stuff SA / dorpie.co.za","Jan–Mar 2026"]],"other":[["Albania","Europe"],["Andorra","Europe"],["Bosnia and Herzegovina","Europe"],["Bulgaria","Europe"],["Croatia","Europe"],["Cyprus","Europe"],["Estonia","Europe"],["Iceland","Europe"],["Kosovo","Europe"],["Latvia","Europe"],["Liechtenstein","Europe"],["Lithuania","Europe"],["Luxembourg","Europe"],["Malta","Europe"],["Moldova","Europe"],["Monaco","Europe"],["Montenegro","Europe"],["North Macedonia","Europe"],["Romania","Europe"],["San Marino","Europe"],["Serbia","Europe"],["Slovakia","Europe"],["Slovenia","Europe"],["Ukraine","Europe"],["Bahrain","Middle East"],["Iraq","Middle East"],["Jordan","Middle East"],["Kuwait","Middle East"],["Lebanon","Middle East"],["Oman","Middle East"],["Algeria","Africa"],["Angola","Africa"],["Benin","Africa"],["Botswana","Africa"],["Burkina Faso","Africa"],["Burundi","Africa"],["Cabo Verde","Africa"],["Cameroon","Africa"],["Central African Republic","Africa"],["Chad","Africa"],["Comoros","Africa"],["DR Congo","Africa"],["Republic of the Congo","Africa"],["Côte d'Ivoire","Africa"],["Djibouti","Africa"],["Egypt","Africa"],["Equatorial Guinea","Africa"],["Eritrea","Africa"],["Eswatini","Africa"],["Ethiopia","Africa"],["Gabon","Africa"],["Gambia","Africa"],["Ghana","Africa"],["Guinea","Africa"],["Guinea-Bissau","Africa"],["Kenya","Africa"],["Lesotho","Africa"],["Liberia","Africa"],["Libya","Africa"],["Madagascar","Africa"],["Malawi","Africa"],["Mali","Africa"],["Mauritania","Africa"],["Mauritius","Africa"],["Mozambique","Africa"],["Namibia","Africa"],["Niger","Africa"],["Nigeria","Africa"],["Rwanda","Africa"],["São Tomé and Príncipe","Africa"],["Senegal","Africa"],["Seychelles","Africa"],["Sierra Leone","Africa"],["Somalia","Africa"],["South Sudan","Africa"],["Sudan","Africa"],["Tanzania","Africa"],["Togo","Africa"],["Tunisia","Africa"],["Uganda","Africa"],["Zambia","Africa"],["Zimbabwe","Africa"]],"rates":{"EUR":1,"USD":1.0827,"GBP":0.834,"CHF":0.9187,"NOK":10.677,"SEK":11.2225,"DKK":7.4733,"PLN":4.4325,"CZK":24.331,"HUF":369.48,"TRY":55.0911,"ILS":3.537,"ZAR":18.7806,"AED":3.9762,"SAR":4.0601,"QAR":3.941,"MAD":10.995}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const rates=Object.assign({},D.rates);
+let rateInfo={live:false,date:'3 Dec 2026'};
+const MAXR=Math.max(...D.models.map(m=>m[5]));
+const byId={};D.models.forEach(m=>byId[m[0]]=m);
+const mkt={};D.markets.forEach(m=>mkt[m[0]]={cc:m[0],name:m[1],region:m[2],cur:m[3],src:m[4],date:m[5]});
+const S={key:'TR',budget:null,minR:150,body:'All',brand:'All',disp:'EUR',only:true,sort:'value',sel:null};
+
+const fmt=(v,c)=>{try{return new Intl.NumberFormat('en-GB',{style:'currency',currency:c,currencyDisplay:'narrowSymbol',maximumFractionDigits:0}).format(v)}catch(e){return Math.round(v).toLocaleString('en-GB')+' '+c}};
+const conv=(v,from,to)=>v/rates[from]*rates[to];
+const approx=v=>{const r=v>=10000?100:10;return Math.round(v/r)*r};
+
+// market select
+{
+  const groups={'Türkiye':[],'Europe':[],'Middle East':[],'Africa':[]};
+  D.markets.forEach(m=>groups[m[2]].push({v:m[0],t:m[1]+' — '+m[3]}));
+  D.other.forEach(o=>groups[o[1]].push({v:'X:'+o[0],t:o[0]+' — contact dealer'}));
+  let h='';
+  for(const g in groups){const a=groups[g].sort((x,y)=>x.t.localeCompare(y.t));h+=`<optgroup label="${esc(g)}">`+a.map(o=>`<option value="${esc(o.v)}">${esc(o.t)}</option>`).join('')+'</optgroup>'}
+  $('market').innerHTML=h;$('market').value=S.key;
+}
+// brands & bodies
+$('brand').innerHTML='<option value="All">All brands</option>'+[...new Set(D.models.map(m=>m[1]))].sort().map(b=>`<option>${esc(b)}</option>`).join('');
+const BODIES=['All','Hatchback','SUV','Sedan','MPV'];
+$('bodies').innerHTML=BODIES.map(b=>`<button type="button" class="chip" data-b="${b}" aria-pressed="${b==='All'}">${b==='All'?'All types':b}</button>`).join('');
+
+function market(){
+  if(S.key.startsWith('X:'))return {cc:null,name:S.key.slice(2),cur:'EUR',other:true};
+  return Object.assign({other:false},mkt[S.key]);
+}
+// list of cars in current market with price in market currency (or EU reference)
+function rowsFor(M){
+  const P=M.cc?D.prices[M.cc]||{}:{};
+  return D.models.map(m=>{
+    const lp=P[m[0]];
+    const has=lp!=null;
+    const price=has?lp:conv(m[7],'EUR',M.cur);   // reference converted into market currency
+    return {m,has,price,eur:conv(price,M.cur,'EUR')};
+  });
+}
+function niceStep(max){const p=10**Math.floor(Math.log10(max/50));for(const k of[1,2,5,10])if(max/(k*p)<=60)return k*p;return 10*p}
+function setupBudget(){
+  const M=market(),all=rowsFor(M).filter(r=>r.has||!S.only||M.other);
+  const ps=all.map(r=>r.price);if(!ps.length){ps.push(1000)}
+  const max=Math.max(...ps),min=Math.min(...ps),st=niceStep(max);
+  const b=$('budget');b.min=Math.floor(min/st)*st;b.max=Math.ceil(max/st)*st;b.step=st;b.value=b.max;S.budget=+b.max;
+}
+function filtered(){
+  const M=market();
+  return rowsFor(M).map(r=>{
+    const okMarket=r.has||!S.only||M.other;
+    const ok=okMarket&&r.price<=S.budget&&r.m[5]>=S.minR&&(S.body==='All'||r.m[3]===S.body)&&(S.brand==='All'||r.m[1]===S.brand);
+    return Object.assign(r,{ok,okMarket,val:r.m[5]/r.eur*1000});
+  });
+}
+function priceHTML(r,M,big){
+  const from=['DE','NL','GB'].includes(M.cc)?'':'from ';const loc=from+fmt(r.price,M.cur), ap=S.disp===M.cur?'':`≈ ${fmt(approx(conv(r.price,M.cur,S.disp)),S.disp)}`;
+  if(r.has) return big?`<div class="num">${esc(loc)}</div><div class="approx">${esc(ap)}</div>`:`<div class="p">${esc(loc)}</div><div class="a">${esc(ap||' ')}</div>`;
+  const ref=fmt(r.m[7],'EUR'), apr=S.disp==='EUR'?'':` (≈ ${fmt(approx(conv(r.m[7],'EUR',S.disp)),S.disp)})`;
+  return big?`<div class="num" style="font-size:24px">Contact dealer</div><div class="approx">EU reference price ${esc(ref+apr)}</div>`:`<div class="dealer">Contact dealer</div><div class="a">EU reference ${esc(ref+apr)}</div>`;
+}
+function render(){
+  const M=market(),R=filtered(),hits=R.filter(r=>r.ok);
+  $('budgetVal').textContent=fmt(S.budget,M.cur)+(S.disp!==M.cur?'  ≈ '+fmt(approx(conv(S.budget,M.cur,S.disp)),S.disp):'');
+  $('rangeVal').textContent=S.minR+' km';
+  $('onlyPriced').disabled=M.other;
+  const sorter={value:(a,b)=>b.val-a.val,price:(a,b)=>a.price-b.price,range:(a,b)=>b.m[5]-a.m[5]}[S.sort];
+  hits.sort((a,b)=>(b.has-a.has)||sorter(a,b));
+  const pick=hits.filter(r=>r.has||M.other).sort((a,b)=>b.val-a.val)[0];
+  // top pick
+  $('pick').innerHTML=pick?`<div><div class="k">Best value in ${esc(M.name)}</div><div class="nm">${esc(pick.m[1]+' '+pick.m[2])}</div>${['DE','NL','GB'].includes(M.cc)||M.other?'':'<div class="k" style="font-weight:500;margin-top:6px">Specs are for this version; the price is the cheapest version in '+esc(M.name)+'.</div>'}</div>
+    <div>${priceHTML(pick,M,true)}</div>
+    <dl><div><dt>Real range</dt><dd>${pick.m[5]} km</dd></div><div><dt>Battery</dt><dd>${pick.m[4]?pick.m[4]+' kWh':'—'}</dd></div>
+    <div><dt>Body</dt><dd>${esc(pick.m[3])}</dd></div><div><dt>Range per €1,000</dt><dd>${pick.val.toFixed(1)} km</dd></div></dl>`
+    :`<div class="k">Best value in ${esc(M.name)}</div><div class="none">No car matches these filters. Try a higher budget or a shorter range.</div>`;
+  $('count').textContent=`${hits.length} ${hits.length===1?'car matches':'cars match'}`;
+  $('cards').innerHTML=hits.length?hits.map(r=>`<article class="card${S.sel===r.m[0]?' sel':''}" id="c${r.m[0]}">
+      <div class="b">${esc(r.m[1])} · ${esc(r.m[3])}</div><div class="m">${esc(r.m[2])}</div>
+      ${priceHTML(r,M,false)}
+      <div class="bar" title="Real range"><i style="width:${(r.m[5]/MAXR*100).toFixed(1)}%"></i></div>
+      <div class="specs"><span><b>${r.m[5]} km</b> range</span><span><b>${r.m[4]||'—'}</b> kWh</span><span><b>${r.m[6]||'—'}</b> Wh/km</span></div>
+    </article>`).join(''):'<div class="empty">No cars match. Raise the budget, lower the minimum range or choose “All types”.</div>';
+  const src=M.other?`No researched prices for ${M.name}: showing the lowest price in Germany, the Netherlands or the UK as an EU reference. Contact a local dealer for the exact price.`
+    :`Prices for ${M.name}: ${M.src}, ${M.date}. ${['DE','NL','GB'].includes(M.cc)?'Price of the listed version.':'“From” = starting price of the cheapest version sold in this market; range and battery are for the version named on the card, which may cost more.'}`;
+  $('foot').textContent=src+' Range is the EV Database real-world estimate. Approximate conversions use '+(rateInfo.live?'today\'s exchange rate ('+rateInfo.date+')':'saved ECB rates from '+rateInfo.date)+'. Prices change often; check with the dealer.';
+  $('rateline').textContent=(M.other?'Prices shown in € (EU reference). ':`Prices in ${M.cur}. `)+(rateInfo.live?`Live exchange rate · ${rateInfo.date}`:`Saved exchange rate · ${rateInfo.date}`);
+  drawChart(R,M,pick);
+}
+// chart
+const fig=$('fig');let lastArgs=null;
+function drawChart(R,M,pick){
+  lastArgs=[R,M,pick];
+  const W=fig.clientWidth,H=fig.clientHeight,pl=58,pr=18,pt=18,pb=44;
+  const pts=R.filter(r=>r.okMarket);
+  if(!pts.length){fig.innerHTML='';return}
+  const xmax=Math.max(...pts.map(r=>r.price))*1.05,ymax=Math.max(...pts.map(r=>r.m[5]))*1.06,ymin=Math.min(100,...pts.map(r=>r.m[5]));
+  const X=v=>pl+v/xmax*(W-pl-pr),Y=v=>H-pb-(v-ymin)/(ymax-ymin)*(H-pt-pb);
+  const xs=niceStep(xmax)*Math.ceil(xmax/niceStep(xmax)/(W<520?3:5));
+  let g='';
+  for(let v=0;v<=xmax;v+=xs){g+=`<line x1="${X(v)}" x2="${X(v)}" y1="${pt}" y2="${H-pb}" stroke="var(--line)"/><text x="${X(v)}" y="${H-pb+18}" text-anchor="middle">${esc(short(v,M.cur))}</text>`}
+  for(let v=Math.ceil(ymin/100)*100;v<=ymax;v+=100){g+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${pl-8}" y="${Y(v)+4}" text-anchor="end">${v} km</text>`}
+  g+=`<text x="${W-pr}" y="${H-8}" text-anchor="end">Price (${esc(M.cur)}) →</text>`;
+  // budget & range walls
+  const bx=Math.min(X(S.budget),W-pr),ry=Math.max(Y(S.minR),pt);
+  g+=`<rect x="${pl}" y="${pt}" width="${Math.max(0,bx-pl)}" height="${Math.max(0,ry-pt)}" fill="var(--mint)" opacity=".28"/>`;
+  g+=`<line x1="${bx}" x2="${bx}" y1="${pt}" y2="${H-pb}" stroke="var(--ink)" stroke-dasharray="4 4"/><line x1="${pl}" x2="${W-pr}" y1="${ry}" y2="${ry}" stroke="var(--ink)" stroke-dasharray="4 4"/>`;
+  g+=pts.filter(r=>!r.ok).map(r=>dot(r,X,Y,3.5,'var(--dot)')).join('');
+  g+=pts.filter(r=>r.ok).map(r=>dot(r,X,Y,5,'var(--hit)')).join('');
+  if(pick&&pts.includes(pick)){const x=X(pick.price),y=Y(pick.m[5]),left=x>W*.6;
+    g+=`<circle cx="${x}" cy="${y}" r="9" fill="none" stroke="var(--ink)" stroke-width="2"/><text x="${left?x-14:x+14}" y="${y-12}" text-anchor="${left?'end':'start'}" style="fill:var(--ink);font-weight:600">${esc(pick.m[1]+' '+pick.m[2].split(' ').slice(0,2).join(' '))}</text>`}
+  fig.innerHTML=`<svg role="img" aria-label="Each dot is a car: price across, real range up. Highlighted area is your budget and range.">${g}</svg>`;
+  fig.querySelectorAll('[data-id]').forEach(c=>c.addEventListener('click',()=>{S.sel=+c.dataset.id;render();const el=$('c'+S.sel);if(el)el.scrollIntoView({behavior:'smooth',block:'center'})}));
+}
+function dot(r,X,Y,rad,fill){return `<circle data-id="${r.m[0]}" cx="${X(r.price)}" cy="${Y(r.m[5])}" r="${rad}" fill="${fill}" style="cursor:pointer;stroke:var(--bg);stroke-width:1.5"><title>${esc(r.m[1]+' '+r.m[2]+' · '+r.m[5]+' km · '+(r.has?'':'ref. ')+Math.round(r.price).toLocaleString('en-GB')+' '+(market().cur))}</title></circle>`}
+function short(v,c){if(v>=1e6)return (v/1e6).toFixed(v%1e6?1:0)+'M';if(v>=1e3)return Math.round(v/1e3)+'k';return String(v)}
+const ro=new ResizeObserver(()=>lastArgs&&drawChart(...lastArgs));ro.observe(fig);
+
+// events
+$('market').addEventListener('change',e=>{S.key=e.target.value;S.sel=null;const M=market();if(M.cur!=='EUR'&&$('disp').value===M.cur){$('disp').value='EUR';S.disp='EUR'}setupBudget();render()});
+$('budget').addEventListener('input',e=>{S.budget=+e.target.value;render()});
+$('range').addEventListener('input',e=>{S.minR=+e.target.value;render()});
+$('brand').addEventListener('change',e=>{S.brand=e.target.value;render()});
+$('disp').addEventListener('change',e=>{S.disp=e.target.value;render()});
+$('sort').addEventListener('change',e=>{S.sort=e.target.value;render()});
+$('onlyPriced').addEventListener('change',e=>{S.only=e.target.checked;setupBudget();render()});
+$('bodies').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;S.body=b.dataset.b;document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===b));render()});
+$('reset').addEventListener('click',()=>{S.minR=150;$('range').value=150;S.body='All';S.brand='All';$('brand').value='All';S.only=true;$('onlyPriced').checked=true;document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.b==='All'));setupBudget();render()});
+
+setupBudget();render();
+
+// live exchange rates (ECB via Frankfurter; AED/SAR/QAR/MAD via open.er-api.com). Falls back to saved rates.
+(async()=>{
+  try{
+    const r=await fetch('https://api.frankfurter.dev/v1/latest?base=EUR');if(!r.ok)throw 0;const j=await r.json();
+    Object.keys(j.rates||{}).forEach(k=>{if(k in rates)rates[k]=j.rates[k]});
+    rateInfo={live:true,date:j.date};
+  }catch(e){}
+  try{
+    const r=await fetch('https://open.er-api.com/v6/latest/EUR');if(!r.ok)throw 0;const j=await r.json();
+    ['AED','SAR','QAR','MAD'].concat(rateInfo.live?[]:Object.keys(rates)).forEach(k=>{if(j.rates&&j.rates[k]&&k!=='EUR')rates[k]=j.rates[k]});
+    if(!rateInfo.live&&j.time_last_update_utc)rateInfo={live:true,date:new Date(j.time_last_update_utc).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})};
+  }catch(e){}
+  render();
+})();
+}
+</script>
+<footer class="band sitefoot"><div class="wrap">
+  <span>© 2026 myelectricalvehicles.com · A student project by Zeynep Erim, Bahçeşehir University (ENM3005 Technology Marketing)</span>
+  <span>Data: EV Database and national price sources · Prices change often, check with your dealer</span>
+</div></footer>
+</body>
+</html>
