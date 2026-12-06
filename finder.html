@@ -7,7 +7,7 @@
 <meta name="description" content="Find the best-value electric car for your budget, range and market.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261205">
+<link rel="stylesheet" href="style.css?v=20261206">
 <style>
 /* VOICE work tool, a buyer's guide made by students
    IDEA a price-vs-range map: every car is a dot, your budget and range are the walls
@@ -61,6 +61,8 @@ svg text{font:12px Inter,sans-serif;fill:var(--mute);paint-order:stroke;stroke:v
 .card.sel{outline:3px solid var(--mint);outline-offset:-1px}
 .card .b{font-size:13px;color:var(--mute)}
 .card .ico{color:#2fb36a;height:46px;margin:-2px 0 2px}.card .ico svg{height:46px;width:auto}
+.card .dl{margin-top:auto;padding-top:6px;font-size:14px;font-weight:600;color:var(--ink);text-decoration:none}.card .dl:hover{text-decoration:underline}
+.share{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:22px 0 4px}.share .btn{min-height:44px;padding:10px 18px;font-size:15px;cursor:pointer;font-family:inherit}.share .ok{font-size:14px;color:var(--mute)}
 .card .m{font-weight:600;font-size:17px;line-height:1.25}
 .card .p{font-family:"Space Grotesk",sans-serif;font-size:22px;font-weight:700;margin-top:4px;white-space:nowrap}
 .card .a{font-size:14px;color:var(--mute)}
@@ -135,6 +137,7 @@ svg text{font:12px Inter,sans-serif;fill:var(--mute);paint-order:stroke;stroke:v
     </label>
   </div>
   <div class="cards" id="cards"></div>
+  <div class="share" id="share"><button class="btn" id="mailRes" type="button"></button><button class="btn ghost" id="copyRes" type="button"></button><span class="ok" id="shareOk" role="status"></span></div>
 
   <p class="foot" id="foot"></p>
 </div></div>
@@ -150,6 +153,9 @@ let rateInfo={live:false,date:'3 Dec 2026'};
 const MAXR=Math.max(...D.models.map(m=>m[5]));
 const byId={};D.models.forEach(m=>byId[m[0]]=m);
 const mkt={};D.markets.forEach(m=>mkt[m[0]]={cc:m[0],name:m[1],region:m[2],cur:m[3],src:m[4],date:m[5]});
+const TRL=document.documentElement.lang==='tr';
+const L=TRL?{mail:'✉️ Sonuçları e-postayla gönder',copy:'🔗 Linki kopyala',copied:'Link kopyalandı ✓',dealer:'Yetkili satıcı bul ↗',dq:'yetkili satıcı',subj:'EV Bulucu sonuçlarım',head:'EV Bulucu sonuçlarım – myelectricalvehicles.com',mk:'Pazar',bud:'Bütçe',upto:'en fazla',mr:'En az menzil',ty:'Tip',br:'Marka',all:'Tümü',rng:'menzil',from:'başlangıç ',cd:'Bayiye danışın',all2:'Tüm sonuçlar',none:'Uygun araç yok.',dtitle:'Google Haritalar’da yakındaki yetkili satıcıları arar (bağımsız site, markalarla bağlantılı değildir)',nf:'Fiyatlar değişebilir, bayiden teyit edin.'}
+ :{mail:'✉️ Email me these results',copy:'🔗 Copy link',copied:'Link copied ✓',dealer:'Find a dealer ↗',dq:'dealer',subj:'My EV Finder results',head:'My EV Finder results – myelectricalvehicles.com',mk:'Market',bud:'Budget',upto:'up to',mr:'Minimum range',ty:'Type',br:'Brand',all:'All',rng:'range',from:'from ',cd:'Contact dealer',all2:'All results',none:'No cars match.',dtitle:'Searches Google Maps for nearby dealers (independent site, not affiliated with any brand)',nf:'Prices change often; check with the dealer.'};
 const S={key:'TR',budget:null,minR:150,body:'All',brand:'All',disp:'EUR',only:true,sort:'value',sel:null};
 
 const fmt=(v,c)=>{try{return new Intl.NumberFormat('en-GB',{style:'currency',currency:c,currencyDisplay:'narrowSymbol',maximumFractionDigits:0}).format(v)}catch(e){return Math.round(v).toLocaleString('en-GB')+' '+c}};
@@ -227,6 +233,7 @@ function render(){
     <dl><div><dt>Real range</dt><dd>${pick.m[5]} km</dd></div><div><dt>Battery</dt><dd>${pick.m[4]?pick.m[4]+' kWh':'—'}</dd></div>
     <div><dt>Body</dt><dd>${esc(pick.m[3])}</dd></div><div><dt>Range per €1,000</dt><dd>${pick.val.toFixed(1)} km</dd></div></dl>`
     :`<div class="k">Best value in ${esc(M.name)}</div><div class="none">No car matches these filters. Try a higher budget or a shorter range.</div>`;
+  lastHits=hits;
   $('count').textContent=`${hits.length} ${hits.length===1?'car matches':'cars match'}`;
   $('cards').innerHTML=hits.length?hits.map(r=>`<article class="card${S.sel===r.m[0]?' sel':''}" id="c${r.m[0]}">
       <div class="b">${esc(r.m[1])} · ${esc(r.m[3])}</div><div class="m">${esc(r.m[2])}</div>
@@ -236,6 +243,7 @@ function render(){
       ${popHTML(r,M)}
       <div class="bar" title="Real range"><i style="width:${(r.m[5]/MAXR*100).toFixed(1)}%"></i></div>
       <div class="specs"><span><b>${r.m[5]} km</b> range</span><span><b>${r.m[4]||'—'}</b> kWh</span><span><b>${r.m[6]||'—'}</b> Wh/km</span></div>
+      <a class="dl" href="${dealerURL(r.m[1],M)}" target="_blank" rel="noopener" title="${esc(L.dtitle)}">${esc(L.dealer)}</a>
     </article>`).join(''):'<div class="empty">No cars match. Raise the budget, lower the minimum range or choose “All types”.</div>';
   const src=M.other?`No researched prices for ${M.name}: showing the lowest price in Germany, the Netherlands or the UK as an EU reference. Contact a local dealer for the exact price.`
     :`Prices for ${M.name}: ${M.src}, ${M.date}. ${['DE','NL','GB'].includes(M.cc)?'Price of the listed version.':'“From” = starting price of the cheapest version sold in this market; range and battery are for the version named on the card, which may cost more.'}`;
@@ -244,6 +252,19 @@ function render(){
   $('rateline').textContent=(M.other?'Prices shown in € (EU reference). ':`Prices in ${M.cur}. `)+(rateInfo.live?`Live exchange rate · ${rateInfo.date}`:`Saved exchange rate · ${rateInfo.date}`);
   drawChart(R,M,pick);
 }
+function dealerURL(brand,M){return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(brand+' '+L.dq+' '+M.name)}
+function stateURL(){const q=new URLSearchParams({m:S.key,b:S.budget,r:S.minR,t:S.body,br:S.brand,s:S.sort,c:S.disp,o:S.only?1:0});return location.origin+location.pathname+'#'+q.toString()}
+function plainPrice(r,M){return r.has?(['DE','NL','GB'].includes(M.cc)?'':L.from)+fmt(r.price,M.cur):L.cd+' (EU ref. '+fmt(r.m[7],'EUR')+')'}
+let lastHits=[];
+$('mailRes').textContent=L.mail;$('copyRes').textContent=L.copy;
+$('mailRes').addEventListener('click',()=>{const M=market();
+  const lines=[L.head,'',L.mk+': '+M.name+' · '+L.bud+': '+L.upto+' '+fmt(S.budget,M.cur)+' · '+L.mr+': '+S.minR+' km · '+L.ty+': '+(S.body==='All'?L.all:S.body)+' · '+L.br+': '+(S.brand==='All'?L.all:S.brand),''];
+  if(!lastHits.length)lines.push(L.none);
+  lastHits.slice(0,10).forEach((r,i)=>lines.push((i+1)+'. '+r.m[1]+' '+r.m[2]+' – '+plainPrice(r,M)+' – '+r.m[5]+' km '+L.rng));
+  lines.push('',L.all2+': '+stateURL(),'',L.nf);
+  location.href='mailto:?subject='+encodeURIComponent(L.subj)+'&body='+encodeURIComponent(lines.join('\n'));});
+$('copyRes').addEventListener('click',async()=>{const u=stateURL();try{await navigator.clipboard.writeText(u)}catch(e){const t=document.createElement('textarea');t.value=u;document.body.appendChild(t);t.select();try{document.execCommand('copy')}catch(_){}t.remove()}
+  history.replaceState(null,'','#'+u.split('#')[1]);$('shareOk').textContent=L.copied;setTimeout(()=>$('shareOk').textContent='',2500)});
 // chart
 const fig=$('fig');let lastArgs=null;
 function drawChart(R,M,pick){
@@ -284,7 +305,21 @@ $('onlyPriced').addEventListener('change',e=>{S.only=e.target.checked;setupBudge
 $('bodies').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;S.body=b.dataset.b;document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===b));render()});
 $('reset').addEventListener('click',()=>{S.minR=150;$('range').value=150;S.body='All';S.brand='All';$('brand').value='All';S.only=true;$('onlyPriced').checked=true;document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.b==='All'));setupBudget();render()});
 
-setupBudget();render();
+// restore a shared search from the link (#m=..&b=..)
+let want=null;
+try{const q=new URLSearchParams(location.hash.slice(1));
+  if(q.get('m')&&(mkt[q.get('m')]||q.get('m').startsWith('X:')&&D.other.some(o=>o[0]===q.get('m').slice(2)))){S.key=q.get('m');$('market').value=S.key}
+  if(+q.get('r')>=150&&+q.get('r')<=600){S.minR=+q.get('r');$('range').value=S.minR}
+  if(BODIES.includes(q.get('t'))){S.body=q.get('t');document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.b===S.body))}
+  if(q.get('br')&&[...$('brand').options].some(o=>o.value===q.get('br'))){S.brand=q.get('br');$('brand').value=S.brand}
+  if(['value','price','range','pop'].includes(q.get('s'))){S.sort=q.get('s');$('sort').value=S.sort}
+  if(['EUR','USD','GBP','TRY'].includes(q.get('c'))){S.disp=q.get('c');$('disp').value=S.disp}
+  if(q.get('o')==='0'){S.only=false;$('onlyPriced').checked=false}
+  if(+q.get('b')>0)want=+q.get('b');
+}catch(e){}
+setupBudget();
+if(want){const b=$('budget');const v=Math.min(Math.max(want,+b.min),+b.max);b.value=v;S.budget=+b.value}
+render();
 
 // live exchange rates (ECB via Frankfurter; AED/SAR/QAR/MAD via open.er-api.com). Falls back to saved rates.
 (async()=>{
@@ -302,6 +337,13 @@ setupBudget();render();
 })();
 }
 </script>
+<section class="band nlband" id="newsletter"><div class="wrap nl">
+  <div><h2>Get the monthly EV update</h2><p>New models, price changes and sales numbers for Europe and Türkiye. One email a month, no spam.</p></div>
+  <form class="nlform" action="https://buttondown.com/api/emails/embed-subscribe/myelectricalvehicles" method="post" target="_blank">
+    <div class="nlrow"><label class="vh" for="nl-email">Email address</label><input type="email" name="email" id="nl-email" placeholder="you@example.com" autocomplete="email" required><input type="hidden" name="embed" value="1"><button class="btn mint" type="submit">Subscribe</button></div>
+    <label class="consent"><input type="checkbox" required> I agree that my email address is used to send this newsletter. I can unsubscribe at any time with one click.</label>
+  </form>
+</div></section>
 <footer class="band sitefoot"><div class="wrap">
   <span>© 2026 myelectricalvehicles.com · A student project by Zeynep Erim, Bahçeşehir University (ENM3005 Technology Marketing)</span>
   <span>Data: EV Database and national price sources · Prices change often, check with your dealer</span>

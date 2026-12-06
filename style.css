@@ -141,3 +141,16 @@ h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;line
 .chapter .kicker{align-self:flex-start}
 .dark-hero{overflow:hidden}
 @media(max-width:820px){.stage{height:42vh}.chapter{min-height:95vh;justify-content:flex-end;padding-bottom:10vh}}
+
+/* newsletter */
+.nlband{background:#13392a;color:#eef3f0}
+.nl{display:grid;grid-template-columns:1.1fr 1fr;gap:28px;align-items:center}
+.nl h2{margin:0 0 6px;color:#fff}.nl p{margin:0;color:#b8d6c6}
+.nlrow{display:flex;gap:10px;flex-wrap:wrap}
+.nlrow input[type=email]{flex:1 1 220px;min-height:48px;border-radius:999px;border:1.5px solid #3cffa0;background:#0d2a1f;color:#fff;padding:0 18px;font:inherit}
+.nlrow input::placeholder{color:#8fb3a1}
+.nlform .btn{border:0;cursor:pointer;font-family:inherit;font-size:16px}
+.consent{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:#b8d6c6;margin-top:10px;line-height:1.4}
+.consent input{margin-top:2px;accent-color:#3cffa0}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media(max-width:760px){.nl{grid-template-columns:1fr}}

@@ -7,7 +7,7 @@
 <meta name="description" content="Six questions to find the electric car that fits your budget, driving and family.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261205">
+<link rel="stylesheet" href="style.css?v=20261206">
 <style>
 .quiz{max-width:820px;margin:0 auto}
 .prog{height:8px;background:var(--soft);border-radius:4px;overflow:hidden;margin:6px 0 22px}
@@ -129,6 +129,13 @@ function result(){
 }
 show();
 </script>
+<section class="band nlband" id="newsletter"><div class="wrap nl">
+  <div><h2>Get the monthly EV update</h2><p>New models, price changes and sales numbers for Europe and Türkiye. One email a month, no spam.</p></div>
+  <form class="nlform" action="https://buttondown.com/api/emails/embed-subscribe/myelectricalvehicles" method="post" target="_blank">
+    <div class="nlrow"><label class="vh" for="nl-email">Email address</label><input type="email" name="email" id="nl-email" placeholder="you@example.com" autocomplete="email" required><input type="hidden" name="embed" value="1"><button class="btn mint" type="submit">Subscribe</button></div>
+    <label class="consent"><input type="checkbox" required> I agree that my email address is used to send this newsletter. I can unsubscribe at any time with one click.</label>
+  </form>
+</div></section>
 <footer class="band sitefoot"><div class="wrap">
   <span>© 2026 myelectricalvehicles.com · A student project by Zeynep Erim, Bahçeşehir University (ENM3005 Technology Marketing)</span>
   <span>Data: EV Database and national price sources · Prices change often, check with your dealer</span>
